@@ -1,0 +1,1 @@
+Vytvorený slash command s názvom test-file sa nachádza tu: .github\skills\test-file\SKILL.md

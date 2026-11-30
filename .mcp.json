@@ -1,0 +1,12 @@
+{
+"mcpServers": {
+"task7-local": {
+"type": "stdio",
+"command": "C:\\Users\\marti\\OneDrive\\Dokumenty\\swai\\AI4SE_Labs_2026\\Week_08_Dissecting\\Assignments\\Task_7\\.venv\\Scripts\\python.exe",
+"args": [
+"C:\\Users\\marti\\OneDrive\\Dokumenty\\swai\\AI4SE_Labs_2026\\Week_08_Dissecting\\Assignments\\Task_7\\server.py"
+],
+"tools": ["*"]
+}
+}
+}

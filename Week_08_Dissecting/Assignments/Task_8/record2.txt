@@ -1,0 +1,26 @@
+instruction path : .github\instructions\errorFix.instructions.md
+
+Record :
+
+Pri zadaní abc namiesto čísla n v priloženom matching.py vznikne ValueError. Pomôž mi tento problém diagnostikovať a vyriešiť, ale súbor neupravuj.
+
+16:30
+Pozriem sa na spracovanie vstupu a overím návrh opravy bez úpravy súboru.
+
+Search for inp_n|int\(inp_n\)|except ValueError|raise ValueError|^n =
+
+V matching.py:37 zlyhá int("abc"), pretože text nie je celé číslo. Blok except chybu síce zachytí, ale hneď vyvolá novú ValueError, takže program skončí.
+
+Nahraď spracovanie vstupu pre n týmto cyklom:
+while True:
+    inp_n = input("Enter value of n: ")
+    if not inp_n:
+        val_n = n
+        break
+    try:
+        val_n = int(inp_n)
+        break
+    except ValueError:
+        print("Neplatný vstup. Zadajte celé číslo alebo stlačte Enter.")
+
+Overil som samostatný úryvok: po abc umožní zadať číslo znovu; prázdny vstup zachová predvolenú hodnotu 3. Súbor som neupravoval.

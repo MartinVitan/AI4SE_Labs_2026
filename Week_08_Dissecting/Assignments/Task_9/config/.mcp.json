@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "task7-local": {
+      "type": "stdio",
+      "command": "<REDACTED_PYTHON_EXECUTABLE_PATH>",
+      "args": [
+        "<REDACTED_TASK_7_SERVER_PATH>"
+      ],
+      "tools": ["*"]
+    }
+  }
+}

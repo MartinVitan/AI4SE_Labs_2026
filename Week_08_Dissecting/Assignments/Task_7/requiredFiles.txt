@@ -1,0 +1,6 @@
+Week_08_Dissecting/Assignments/Task_7/server.py
+Week_08_Dissecting/Assignments/Task_7/Task_7.md
+.mcp.json
+
+Python 3.10+
+mcp 2.3.0+

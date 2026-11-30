@@ -1,0 +1,15 @@
+VSC Copilot vie vytvoriť AGENTS.md a podporuje ho. Požiadal som ho aby preskúmal celý repozitár a vytvoril AGENTS.md súbor/súbory (ak je to nevyhnutné).
+
+prompt :
+Preskúmaj repozitár a vytvor obsah pre AGENTS.md .
+Ďalšie AGENTS.md vytvor iba pre priečinky, ktoré majú odlišné pravidlá.
+Nesmie obsahovať neoverené tvrdenia. Uveď pôvod pokynov ktoré vytvoríš.
+Neopakuj informácie z koreňového AGENTS.md.
+Koreňový AGENTS.md má obsiahnuť účel, štruktúru, technológie a iné konvencie projektu.
+
+AGENTS.md path : AI4SE_Labs_2026\AGENTS.md
+
+prompt 2 (overenie obsahu AGENTS.md):
+Skontroluj AGENTS.md oproti skutočnému obsahu repozitára. Over názvy ciest, technológie, príkazy a testovacie konvencie.
+answer: Spresnil som pokyn k testom: doplnil som príkaz python -m unittest discover -s tests -v a jeho pracovný priečinok.
+Spustenie prešlo: 481 testov, OK. git diff --check tiež prešiel. nesúvisiace nesledované súbory som nemenil.

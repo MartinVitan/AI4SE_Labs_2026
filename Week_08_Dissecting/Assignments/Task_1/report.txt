@@ -1,0 +1,3 @@
+Používam Copilot vo VSC.
+System prompt configuration pre chat v Session nie je možné priamo zobraziť alebo upraviť pretože ho spravuje samotná platforma.
+Alternatívou môže byť zadefinovanie pokynov pre celý projekt/konkrétne súbory pomocou súboru instructions.md.

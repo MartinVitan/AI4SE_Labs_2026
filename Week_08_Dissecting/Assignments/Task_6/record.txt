@@ -1,0 +1,35 @@
+Q: Deleguj pre jedného subagenta čítanie Task_1.md zo zadania Week_05_Designing.
+Požiadaj ho, aby z požiadaviek vytvoril zoznam na overenie vytvoreného architektonického návrhu.
+Zoznam by mal byť menší ale presný. Žiadne informácie nebudú vymyslené ani upravené.
+
+A : 15:02
+architecture-decision-workflow
+Poverím jedného subagenta, aby zo zadania pripravil stručný kontrolný zoznam bez dopĺňania požiadaviek.
+
+Čakám na kontrolný zoznam od subagenta.
+
+Pripraviť kontrolný zoznam
+ is complete
+
+Subagent pripravil kontrolný zoznam podľa Task_1.md:
+
+ Asistent prečítal požiadavky v priečinku /data pre pridelený projekt.
+ Prediskutovali ste tri rôzne architektúry.
+ Rozumiete navrhovanej architektúre, kompromisom a náročným aspektom nízkoúrovňovej implementácie.
+ Pred začiatkom ste požiadali asistenta o priebežné poznámky.
+ Výstupom je záznam rozhovoru s asistentom na programovanie.
+
+Q: Z ktorých konkrétnych viet v `Task_1.md` vychádza každý bod?
+
+A: Task_1.md
+Každý bod vychádza z týchto viet v Task_1.md:
+
+Prečítanie požiadaviek: „Have your coding assistant read the software project requirements in the /data folder for the project assigned to you via email (each file in /data folder represents a different software).“ (riadok 3)
+
+Tri architektúry: „Discuss 3 different architectures like this.“ (riadok 5)
+
+Porozumenie a kompromisy: „Make sure to discuss them thoroughly - do you actually understand the architecture the assistant is proposing? Do you understand the trade-offs and the painful parts of low-level implementation?“ (riadok 3)
+
+Priebežné poznámky: „Make sure to tell the assistant to write notes during your disussion.“ (riadok 9)
+
+Výstup: „Record of your conversation with the coding assistant“ (riadok 14)
