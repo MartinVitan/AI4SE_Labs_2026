@@ -19,3 +19,29 @@
 ## Task 4
 - Awarded: 2b
 - Commentary: report is okay, usage of statistical tests; also look up parametrical tests, they may be applicable
+
+# Week 04 Requirements
+- Awarded: 4.67b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 4.67b
+- Commentary: I appreciate that you split code into separate files; also cool that you save JSON files with results of individual steps; but .py and .JSON files should have their own folders; list of input documents should not be hand-made by the user, it should be created by the network (that would only require a path to the root folder on input); JSON as an output file is a bit too structured, but it's okay and the upside is easier automated validation and analysis; extra features of the output document that I appreciate - requirement/proposal distinction, full-text evidence, open questions, review issues; note that you could have implemented the whole pipeline as LangGraph nodes, however I appreciate the "1 step - 1 script, communicate via files" architecture, I use it myself quite a lot; hierarchical batch merging is a cool idea; good that you restrict iteration caps; slovak in function naming is a bit unusual - not that downside is that you will cause trouble if a non-Slovak speaker should ever continue in your project; I think your setup might fail with hallucinated IDs during revision, raising KeyError?; hard-coded blacklist in final.py cannot cound as valid OS9
+- Breakdown:
+
+| SPEC | IS_MET | POINTS | COMMENTARY |
+|---|---|---|---|
+| ANS1. At least 3 agentic (LLM-invoking) nodes | Yes | 0.4 | |
+| ANS2. At least 1 deterministic (non-AI) node | Yes | 0.4 | |
+| ANS3. At least 1 feedback loop | Yes | 0.4 | |
+| ANS4. At least 3 different LLM models | Yes | 0.4 | |
+| ANS5. Implemented in Python's LangGraph framework | Yes | 0.4 | |
+| OS1. Single structured document | Yes | 0.33 | |
+| OS2. Unique identification of each requirement | Yes | 0.33 | |
+| OS3. No (semantically) duplicate requirements | Yes | 0.33 | |
+| OS4. Tracing - for each requirement, from which input documents was it derived? | Yes | 0.33 | |
+| OS5. Each requirement should have a short descriptive name and a paragraph-long explanation | Yes | 0.33 | |
+| OS6. Each requirement should have assigned its priority; priority scale should be explained in the document | Yes | 0.33 | |
+| OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
+| OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
+| OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | No | 0 | hard-coded to be empty |
