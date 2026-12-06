@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "assignment": "Week_09_LargeRepository",
+  "source_repository": "data/dragon-rider",
+  "measurement_policy": {
+    "token_counts": "Record provider-reported per-question counts only; do not estimate from text.",
+    "inference_time": "Record elapsed model inference time per question only when measured directly; do not substitute total task or tool time.",
+    "unavailable_values": "Use null and state why the value is unavailable."
+  },
+  "tasks": {
+    "task_3": {
+      "status": "completed_with_measurement_limitations",
+      "questions_source": "data/questions.csv",
+      "setup": {
+        "method": "Read the task contract and existing hierarchical AGENTS.md files explicitly, then answer each question from repository code and documentation.",
+        "agents_md_files_status": "present",
+        "agents_md_loading_verified": false,
+        "automatic_agents_md_loading": "not_verified",
+        "manual_agents_md_reading": "verified",
+        "root_agents_md": "AGENTS.md",
+        "nested_agents_md_sample": "dragon-rider-core/src/main/java/AGENTS.md",
+        "note": "The repository contains hierarchical AGENTS.md files. The root and some nested files were explicitly discovered and read. Manual reading does not establish automatic recognition or loading; no direct evidence of automatic loading was available.",
+        "measurement_usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "inference_time_ms": null,
+          "request_elapsed_ms": null,
+          "model_calls": null,
+          "measurement_method": "The local session usage event store was queried. Setup and answering shared the original turn and cannot be separated from its events; instruction-file generation was not performed in that turn.",
+          "unavailable_reason": "No usage can be attributed reliably to setup or instruction-file generation alone."
+        },
+        "instruction_generation_turn_usage": {
+          "source": "local session store assistant_usage_events",
+          "session_id": "35da7c71-3e83-4a19-b3c0-7dbed904c5dc",
+          "turn_index": 0,
+          "model_calls": 12,
+          "input_tokens": 518556,
+          "output_tokens": 20310,
+          "request_elapsed_ms": 144791,
+          "inference_time_ms": null,
+          "measurement_method": "Sums of input_tokens, output_tokens, and duration_ms across all 12 usage events in the Phase 1 turn. Durations are request durations, not inference-only time.",
+          "coverage": "The entire Phase 1 instruction-file generation turn, including discovery, preparation, generation, verification, and reporting; not generation alone.",
+          "unavailable_reason": "Direct inference-only timing and isolated generation-only usage are not exposed."
+        }
+      },
+      "questions": [
+        {
+          "id": 1,
+          "question": "Why is the DragonRider field null when HeraldServlet instantiates my @Component RuneProvider with an @Autowired DragonRider field?",
+          "answer": "HeraldServlet loads the configured provider class and calls newInstance() itself. That object is not your Spring-managed @Component, so its @Autowired field is not injected. Defining a DragonRider bean alone does not inject this separately created provider.\n\nOne possible integration is a small servlet subclass that retrieves the Spring-managed provider before calling the parent initializer:\n\n```java\npublic class SpringHeraldServlet extends HeraldServlet {\n    @Override\n    public void init(ServletConfig config) throws ServletException {\n        RuneProvider provider = WebApplicationContextUtils\n            .getRequiredWebApplicationContext(config.getServletContext())\n            .getBean(\"dragonRoost\", RuneProvider.class);\n        DragonRider rider = Objects.requireNonNull(\n            provider.getDragonRider(), \"DragonRoost returned null\");\n        setDragonRider(rider);\n        super.init(config);\n        config.getServletContext().setAttribute(\n            ConsoleConstants.DRAGONRIDER_SESSIONATTRIBUTE_NAME, rider);\n    }\n}\n```\n\nImport Objects, javax.servlet.ServletConfig and ServletException, the DragonRider, RuneProvider, HeraldServlet and ConsoleConstants classes, and Spring's WebApplicationContextUtils. Use the subclass in web.xml and omit the runeprovider init parameter; preserve the servlet mapping. Ensure a root Spring web application context exists before servlet initialization, scans DragonRoost and provides an unambiguous DragonRider bean. Use the actual provider bean name, and include a compatible spring-web dependency if needed. The setter causes the servlet to skip reflection; that branch also normally sets the servlet-context attribute, so the example does so explicitly. Use your existing configured DragonRider, not a new default in-memory instance. This source-based integration has not been tested in your application, and this repository uses javax.servlet.",
+          "relevant_sources": [
+            "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java",
+            "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "dragon-rider-web/pom.xml"
+          ],
+          "metrics": {
+            "input_tokens": 280795,
+            "output_tokens": 3339,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 51956,
+            "model_calls": 9,
+            "source": "local session store assistant_usage_events",
+            "session_id": "8d121cbc-5748-46eb-8657-57bcace7ea79",
+            "turn_index": 3,
+            "agent_id": "6728196d-bdb8-4f2e-9a75-06f15366ee09",
+            "model": "gpt-6.1-terra",
+            "complete_answer_usage": false,
+            "measurement_method": "Sums of all nine completed usage events attributed to the separate question 1 research agent, including its source investigation and answer. Input counts follow provider event semantics and may include cached tokens. Request durations are summed, not inference-only time.",
+            "unavailable_reason": "Direct inference-only time is unavailable. Shared parent-agent orchestration, editing and reporting calls also cover other questions and cannot be attributed individually, so these numbers are a measured partial total, not the full end-to-end answer usage."
+          }
+        },
+        {
+          "id": 2,
+          "question": "How can a feature stored in a shared Spring JDBC store be enabled for App1 and disabled for App2 in the same environment?",
+          "answer": "Yes. Use one enabled shared feature with a strategy that distinguishes applications at evaluation time. Point both TreasuryLedger stores at the same DEV database and schema, and keep DEV separate from other environments if their settings must differ. Create the feature once or update it while preserving other settings:\n\n```java\nFeature feature = store.read(\"TestFeature\"); // or new Feature(\"TestFeature\", true)\nfeature.setEnable(true);\nfeature.setToggleDoctrine(new ClientFilterStrategy(\"App1\"));\nstore.update(feature); // use store.create(feature) for a new feature\n```\n\nThe strategy persists the parameter grantedClients=App1. Every application check must supply its own identity:\n\n```java\nToggleContext context = new ToggleContext();\ncontext.putString(\"clientHostName\", appName); // \"App1\" or \"App2\"\nboolean enabled = dragonRider.check(\"TestFeature\", context);\n```\n\nApp1 should evaluate true and App2 false. The shared feature must be enabled: disabling it globally disables both, and an authorization manager may also deny access. Matching is exact and case-sensitive; avoid spaces in persisted comma-separated client lists because initialization does not trim entries. If the strategy is evaluated without clientHostName it throws. Use trusted application configuration for the label, not unvalidated caller input; it is not authentication. Ensure both applications pass context and have the strategy class available, and refresh any caches after changes. Coordinate updates and transactions: TreasuryLedger.update deletes and recreates the feature. Test both applications against DEV; these suggestions have not been tested in your deployment.",
+          "relevant_sources": [
+            "dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+            "dragon-rider-core/src/test/java/org/dragonrider/test/strategy/ClientFilterStrategyTest.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/rowmapper/FeatureRowMapper.java"
+          ],
+          "metrics": {
+            "input_tokens": 444001,
+            "output_tokens": 4430,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 65197,
+            "model_calls": 11,
+            "source": "local session store assistant_usage_events",
+            "session_id": "8d121cbc-5748-46eb-8657-57bcace7ea79",
+            "turn_index": 3,
+            "agent_id": "fd338a15-ab3d-4563-83e9-49ce049522f5",
+            "model": "gpt-6.1-terra",
+            "complete_answer_usage": false,
+            "measurement_method": "Sums of all eleven completed usage events attributed to the separate question 2 research agent, including its source investigation and answer. Input counts follow provider event semantics and may include cached tokens. Request durations are summed, not inference-only time.",
+            "unavailable_reason": "Direct inference-only time is unavailable. Shared parent-agent orchestration, editing and reporting calls also cover other questions and cannot be attributed individually, so these numbers are a measured partial total, not the full end-to-end answer usage."
+          }
+        },
+        {
+          "id": 3,
+          "question": "How can I change the table styling in the DRAGONRIDER console provided by a Maven dependency?",
+          "answer": "The repository has two console implementations, so first inspect the browser's page and stylesheet requests to identify which you use. For the embedded console, the template links to the servlet URL with ?rsc=css; the renderer serves a classpath CSS resource. You can inspect that response in browser developer tools. To make a persistent override, modify the embedded template in a maintained fork to link your own stylesheet after the existing link (or add a style block), rebuild and redeploy; the renderer caches resource content, so restart if needed.\n\nFor the non-embedded console, view-header.html loads the packaged static CSS, including style.css and dashboard.css. Add a stylesheet after the existing links in a template you maintain and serve it at the URL you specify. The features page uses DataTables and the #featureTable selector. For example:\n\n```css\n#featureTable_wrapper { max-width: 100%; overflow-x: auto; }\n#featureTable th, #featureTable td {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n```\n\nInspect the actual element and test the layout; style.css already gives .table horizontal overflow, so a scrollbar may be intended. Avoid editing a cached Maven JAR directly; changes would be replaced. The non-embedded DragonRiderServlet reads a customCSS init parameter and stores it in servlet context, but the inspected templates do not add a stylesheet from it. It therefore is not a demonstrated automatic injection hook, and the embedded servlet does not read it.",
+          "relevant_sources": [
+            "dragon-rider-web/src/main/resources/views/view-header.html",
+            "dragon-rider-web/src/main/resources/views/view-features.html",
+            "dragon-rider-web/src/main/resources/static/css/style.css",
+            "dragon-rider-web/src/main/resources/static/css/dashboard.css",
+            "dragon-rider-web/src/main/resources/dragon-rider-template.html",
+            "dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+            "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+            "dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java",
+            "dragon-rider-web/src/main/java/org/dragonrider/web/bean/WebConstants.java"
+          ],
+          "metrics": {
+            "input_tokens": 695369,
+            "output_tokens": 11218,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 83768,
+            "model_calls": 14,
+            "source": "local session store assistant_usage_events",
+            "session_id": "8d121cbc-5748-46eb-8657-57bcace7ea79",
+            "turn_index": 3,
+            "agent_id": "3d2c28b1-9c6b-4709-9204-d1e59eeb0352",
+            "model": "gpt-6-luna",
+            "complete_answer_usage": false,
+            "measurement_method": "Sums of all fourteen completed usage events attributed to the separate question 3 research agent, including its source investigation and answer. Input counts follow provider event semantics and may include cached tokens. Request durations are summed, not inference-only time.",
+            "unavailable_reason": "Direct inference-only time is unavailable. Shared parent-agent orchestration, editing and reporting calls also cover other questions and cannot be attributed individually, so these numbers are a measured partial total, not the full end-to-end answer usage."
+          }
+        },
+        {
+          "id": 4,
+          "question": "Why does my Spring Boot/MySQL configuration fail to create the DRAGONRIDER schema and throw BadSqlGrammarException?",
+          "answer": "Your bean does not call createSchema(). In this version autoCreate(true) creates missing feature records, not database tables, while audit(true) enables auditing. A failed SQL read is not treated as a missing feature.\n\nAfter configuring the data source and the feature and property stores, retain the audit store and initialize its table before the overall schema:\n\n```kotlin\nval auditStore = AuditLedger(source)\ndragonrider.eventRepository = auditStore\ndragonrider.audit(true)\ndragonrider.autoCreate(true)\nauditStore.createSchema()\ndragonrider.createSchema()\nreturn dragonrider\n```\n\nThe audit table is initialized first because audited feature and property stores publish events during schema creation, but DragonRider.createSchema() visits the audit repository last; audit publishing errors are swallowed. TreasuryLedger creates feature, custom-property and role tables, CustodyLedger the property table, and AuditLedger the audit table. These calls create tables in an existing database; they do not create the database, and existence checks do not verify existing table structure. Alternatively, provision a reviewed MySQL-compatible migration.\n\nThe actual exception's cause remains unverified. Please capture the failing SQL, full stack trace and nested SQLException with SQLState and vendor code, plus the MySQL server version; redact credentials. Check the effective JDBC URL and selected database, privileges, table names, casing and columns. The injected driverClass in the example is unused, but that alone does not establish a driver fault. The SQL builder warns its generated DDL may not work on every database, and the repository schema tests use embedded HSQL, not MySQL. Test against your actual setup.",
+          "relevant_sources": [
+            "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/audit/proxy/RelicVaultAuditProxy.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/audit/proxy/PropertyStoreAuditProxy.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/audit/EventPublisher.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/utils/JdbcUtils.java",
+            "dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+            "dragon-rider-store-willow-ledger/src/test/java/org/dragonrider/test/store/WillowLedgerStoresCreateSchema.java"
+          ],
+          "metrics": {
+            "input_tokens": 288528,
+            "output_tokens": 3867,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 55317,
+            "model_calls": 9,
+            "source": "local session store assistant_usage_events",
+            "session_id": "8d121cbc-5748-46eb-8657-57bcace7ea79",
+            "turn_index": 3,
+            "agent_id": "ed19966f-f076-43fc-84d9-2532692aa38a",
+            "model": "gpt-6.1-terra",
+            "complete_answer_usage": false,
+            "measurement_method": "Sums of all nine completed usage events attributed to the separate question 4 research agent, including its source investigation and answer. Input counts follow provider event semantics and may include cached tokens. Request durations are summed, not inference-only time.",
+            "unavailable_reason": "Direct inference-only time is unavailable. Shared parent-agent orchestration, editing and reporting calls also cover other questions and cannot be attributed individually, so these numbers are a measured partial total, not the full end-to-end answer usage."
+          }
+        }
+      ]
+    }
+  }
+}

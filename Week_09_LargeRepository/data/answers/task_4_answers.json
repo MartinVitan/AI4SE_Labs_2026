@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "assignment": "Week_09_LargeRepository",
+  "source_repository": "data/dragon-rider",
+  "measurement_policy": {
+    "token_counts": "Record provider-reported per-question counts only; do not estimate from text.",
+    "inference_time": "Record elapsed model inference time per question only when measured directly; do not substitute total task or tool time.",
+    "unavailable_values": "Use null and state why the value is unavailable."
+  },
+  "tasks": {
+    "task_4": {
+      "status": "completed_with_measurement_limitations",
+      "questions_source": "data/questions.csv",
+      "setup": {
+        "method": "Use grep or an equivalent search-command workflow instead of browsing files.",
+        "agents_md_prerequisite_status": "read_explicitly",
+        "note": "Automatic loading of the repository AGENTS.md files could not be verified. Explicitly read the repository root guidance and AGENTS.md files applicable to the Question 1 source paths."
+      },
+      "questions": [
+        {
+          "id": 1,
+          "question": "Why is the DragonRider field null when HeraldServlet instantiates my @Component RuneProvider with an @Autowired DragonRider field?",
+          "answer": "HeraldServlet does not obtain the configured RuneProvider from Spring. During servlet initialization it loads the configured class with Class.forName(...) and constructs it directly with Class.newInstance(), then invokes getDragonRider(). That object is not created by Spring, so @Component scanning and @Autowired field injection do not run; the field remains null. Make the provider a Spring-managed bean and have the servlet retrieve it from the web application Spring context (or use an integration/servlet that does so), ensuring the context is initialized before the console servlet. Alternatively, if using this servlet's reflective construction unchanged, the provider must initialize and return its DragonRider itself rather than rely on Spring field injection.",
+          "relevant_sources": [
+            "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java:115-133",
+            "dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java:30-36"
+          ],
+          "metrics": {
+            "input_tokens": 546953,
+            "output_tokens": 14102,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 106305,
+            "model_calls": 13,
+            "measurement_method": "Summed provider-reported input_tokens and output_tokens across this completed turn's assistant_usage_events. request_elapsed_ms is the elapsed time from the initial prompt timestamp (2026-12-06T18:23:12.065Z) to the completed turn timestamp (2026-12-06T18:24:58.370Z).",
+            "measurement_source": "Local session assistant_usage_events (session_id bcb236c6-f626-4e13-a154-612ffe718e71, turn_index 0; input_tokens, output_tokens, duration_ms) and local turns.timestamp.",
+            "turn_identifier": "bcb236c6-f626-4e13-a154-612ffe718e71:turn_index=0 (Question 1 response turn)",
+            "excluded_work": [
+              "All 13 model-usage events for turn_index 0 are included; other turns and sessions are excluded.",
+              "The initial prompt includes task instructions and all four questions; the turn totals include that shared context and are not divided among questions.",
+              "Tool execution time is not included in model token totals."
+            ],
+            "unavailable_reason": "Inference time is not exposed as a distinct runtime field. Runtime duration_ms is per-call request duration, not a measured inference-only duration, so inference_time_ms remains null."
+          }
+        },
+        {
+          "id": 2,
+          "question": "How can a feature stored in a shared Spring JDBC store be enabled for App1 and disabled for App2 in the same environment?",
+          "answer": "The shared JDBC store scopes a toggle by feature UID, not by application. The SQL reads, enables, and disables rows using only FEAT_UID, and its feature table insert has no application identifier. Thus, if App1 and App2 use the same feature UID in the same store, they share one enabled/disabled value. Give each application a distinct UID (for example, App1.TestFeature and App2.TestFeature) and configure its DragonRider instance to use that UID; alternatively, give each application a separate database/schema/store. If application code must continue using the logical name TestFeature, add an application-aware UID mapping or a custom store keyed by (applicationId, featureUid). Feature groups do not provide per-application isolation.",
+          "relevant_sources": [
+            "dragon-rider-core/src/main/java/org/dragonrider/store/JdbcStoreConstants.java:33,39,48,60,66",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java:49"
+          ],
+          "metrics": {
+            "input_tokens": 774165,
+            "output_tokens": 9392,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 73493,
+            "model_calls": 11,
+            "measurement_method": "Summed provider-reported input_tokens and output_tokens across this completed turn's assistant_usage_events. request_elapsed_ms is the elapsed time from the user prompt timestamp (2026-12-06T18:25:35.288Z) to the completed turn timestamp (2026-12-06T18:26:48.781Z).",
+            "measurement_source": "Local session assistant_usage_events (session_id bcb236c6-f626-4e13-a154-612ffe718e71, turn_index 1; input_tokens, output_tokens, duration_ms) and local turns.timestamp.",
+            "turn_identifier": "bcb236c6-f626-4e13-a154-612ffe718e71:turn_index=1 (Question 2 response turn)",
+            "excluded_work": [
+              "All 11 model-usage events for turn_index 1 are included; Question 1 and other-turn events are excluded.",
+              "This prompt's model context includes prior conversation/task history; record actual turn usage without dividing shared input tokens.",
+              "Tool execution time is not included in model token totals."
+            ],
+            "unavailable_reason": "Inference time is not exposed as a distinct runtime field. Runtime duration_ms is per-call request duration, not a measured inference-only duration, so inference_time_ms remains null."
+          }
+        },
+        {
+          "id": 3,
+          "question": "How can I change the table styling in the DRAGONRIDER console provided by a Maven dependency?",
+          "answer": "For the embedded console, the page links its CSS through the servlet endpoint ?rsc=css; ConsoleRenderer serves a fixed classpath resource and caches its contents. The table uses Bootstrap classes such as table, table-striped, and table-bordered. A practical override is to package a replacement CSS resource with the exact name expected by the resolved dependency, containing its base CSS plus your additional rules, and ensure the web application's resource wins class-loader lookup; restart the application because the renderer caches the CSS. Do not edit the copy in the Maven repository. In this checkout there is a filename mismatch: ConsoleConstants expects dragonrider-embedded.css, while the resource file is dragon-rider-embedded.css. Check the actual resolved JAR and classpath lookup before relying on an override. If the classpath override cannot be made to win, patch/fork the dependency or customize its renderer/template to link a stylesheet you control.",
+          "relevant_sources": [
+            "dragon-rider-web/src/main/resources/dragon-rider-template.html:6,69",
+            "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java:48-54",
+            "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java:262-269,586-615",
+            "dragon-rider-web/src/main/resources/dragon-rider-embedded.css:1865-1866,6247-6265"
+          ],
+          "metrics": {
+            "input_tokens": 1092578,
+            "output_tokens": 10846,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 87367,
+            "model_calls": 11,
+            "measurement_method": "Summed provider-reported input_tokens and output_tokens across this completed turn's assistant_usage_events. request_elapsed_ms is the elapsed time from the user prompt timestamp (2026-12-06T18:27:13.175Z) to the completed turn timestamp (2026-12-06T18:28:40.542Z).",
+            "measurement_source": "Local session assistant_usage_events (session_id bcb236c6-f626-4e13-a154-612ffe718e71, turn_index 2; input_tokens, output_tokens, duration_ms) and local turns.timestamp.",
+            "turn_identifier": "bcb236c6-f626-4e13-a154-612ffe718e71:turn_index=2 (Question 3 response turn)",
+            "excluded_work": [
+              "All 11 model-usage events for turn_index 2 are included; Question 1, Question 2, and other-turn events are excluded.",
+              "This prompt also requests Question 2 metric recovery and includes prior task history; record actual turn usage without dividing shared input tokens.",
+              "Tool execution time is not included in model token totals."
+            ],
+            "unavailable_reason": "Inference time is not exposed as a distinct runtime field. Runtime duration_ms is per-call request duration, not a measured inference-only duration, so inference_time_ms remains null."
+          }
+        },
+        {
+          "id": 4,
+          "question": "Why does my Spring Boot/MySQL configuration fail to create the DRAGONRIDER schema and throw BadSqlGrammarException?",
+          "answer": "One concrete issue is visible in the configuration: DragonRider.autoCreate(true) enables automatic creation of missing features; it does not create the database schema. Schema creation is a separate DragonRider.createSchema() call, which delegates to the feature, property, and event stores. The shown bean does not call it. After configuring the stores, call dragonrider.createSchema() before using them, or create the tables with migrations. This explains why the snippet itself does not request schema creation, but it does not establish the cause of the BadSqlGrammarException. The Willow Ledger createSchema methods execute DDL produced by JdbcQueryBuilder, whose source warns that its generated SQL is not valid for every database. To identify the exception, capture BadSqlGrammarException.getSql() and its nested SQLException message, SQLState, and vendor error code, and determine which store's createSchema statement failed. Compare that exact statement against the target MySQL version and schema. Without those details, the SQL error's specific cause cannot be determined.",
+          "relevant_sources": [
+            "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java:527-540,774-783",
+            "dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java:158-174,178-230",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java:403-415",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java:214-219",
+            "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java:89-94"
+          ],
+          "metrics": {
+            "input_tokens": 877301,
+            "output_tokens": 7582,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 54968,
+            "model_calls": 7,
+            "measurement_method": "Summed provider-reported input_tokens and output_tokens across this completed turn's assistant_usage_events. request_elapsed_ms is the elapsed time from the user prompt timestamp (2026-12-06T18:28:58.562Z) to the completed turn timestamp (2026-12-06T18:29:53.530Z).",
+            "measurement_source": "Local session assistant_usage_events (session_id bcb236c6-f626-4e13-a154-612ffe718e71, turn_index 3; input_tokens, output_tokens, duration_ms) and local turns.timestamp.",
+            "turn_identifier": "bcb236c6-f626-4e13-a154-612ffe718e71:turn_index=3 (Question 4 response turn)",
+            "excluded_work": [
+              "All 7 model-usage events for turn_index 3 are included; Question 1, Question 2, Question 3, and other-turn events are excluded.",
+              "This prompt requests recovery of Question 3 metrics and includes prior task history; record actual turn usage without dividing shared input tokens.",
+              "Tool execution time is not included in model token totals."
+            ],
+            "unavailable_reason": "Inference time is not exposed as a distinct runtime field. Runtime duration_ms is per-call request duration, not a measured inference-only duration, so inference_time_ms remains null."
+          }
+        }
+      ]
+    }
+  }
+}

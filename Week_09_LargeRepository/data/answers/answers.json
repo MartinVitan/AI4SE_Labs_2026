@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "assignment": "Week_09_LargeRepository",
+  "source_repository": "data/dragon-rider",
+  "measurement_policy": {
+    "token_counts": "Record provider-reported per-question counts only; do not estimate from text.",
+    "inference_time": "Record elapsed model inference time per question only when measured directly; do not substitute total task or tool time.",
+    "unavailable_values": "Use null and state why the value is unavailable."
+  },
+  "tasks": {
+    "task_1": {
+      "questions_source": "data/questions.csv",
+      "questions": [
+        {
+          "id": 1,
+          "question": "Why is the DragonRider field null when HeraldServlet instantiates my @Component RuneProvider with an @Autowired DragonRider field?",
+          "answer": "HeraldServlet loads the configured provider class with Class.forName and creates it directly using Class.newInstance(), then calls getDragonRider(). That bypasses Spring's bean factory, so @Component and @Autowired do not cause this provider instance to be dependency-injected. Obtain or create the provider through a Spring ApplicationContext (or otherwise arrange for Spring to inject it) before returning its DragonRider. The repository code does not show HeraldServlet integrating with Spring, so a component annotation or XML bean definition alone is not sufficient for this servlet path.",
+          "relevant_sources": [
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+              "supports": "The configured provider class is loaded reflectively and instantiated with Class.newInstance() before getDragonRider() is called."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java",
+              "supports": "Defines RuneProvider as the interface whose getDragonRider() method the servlet calls."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 214064,
+            "output_tokens": 1879,
+            "inference_time_ms": 29581,
+            "measurement_method": "From the 7 model usage events recorded for the original question 1 work. No session-wide totals or estimates were used.",
+            "unavailable_reason": null
+          }
+        },
+        {
+          "id": 2,
+          "question": "How can a feature stored in a shared Spring JDBC store be enabled for App1 and disabled for App2 in the same environment?",
+          "answer": "Built-in behavior: enable TestFeature at the feature level and attach ClientFilterStrategy with grantedClients=App1. TreasuryLedger reads and writes the feature's enable flag and its strategy/class parameters from the shared JDBC store. At runtime, create a ToggleContext for each application, set ClientFilterStrategy.HERALDHALLENT_HOSTNAME (the literal key is clientHostName) to App1 or App2, and pass that context to DragonRider.check(featureId, context). The strategy throws if that key is missing, returns true only when the supplied value is in the grantedClients set, and therefore is combined with the feature's enabled flag during check(). This repository test demonstrates one whitelisted value passing and an unlisted value failing. The store therefore remains shared; no separate App1/App2 enabled flag is stored by this built-in strategy. Suggestion/assumption: use a stable application identifier as the clientHostName value (for example, App1 and App2), but the repository calls this field a client host name and does not define an application-name or Spring-profile concept. Ensure every application supplies its own stable value; a process that fails to provide or consistently sets the context will not get an application-specific result.",
+          "relevant_sources": [
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java",
+              "supports": "Defines the grantedClients whitelist and requires clientHostName in the evaluation context."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+              "supports": "Provides addValue(key, value) for supplying evaluation context values."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "supports": "check(featureId, context) requires the feature to be enabled and applies its configured toggle strategy to the supplied context."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/test/resources/test-clientFilterStrategy.xml",
+              "supports": "Shows a feature configured with ClientFilterStrategy and a comma-separated grantedClients parameter."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/test/java/org/dragonrider/test/strategy/ClientFilterStrategyTest.java",
+              "supports": "Tests that a whitelisted context value passes, an unlisted value fails, and the required context is enforced."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+              "supports": "The Spring JDBC store persists the feature enable flag and the strategy class plus strategy parameters in the shared feature record."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 344357,
+            "output_tokens": 3378,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 42718,
+            "model_calls": 9,
+            "measurement_method": "Summed input_tokens, output_tokens, and duration_ms from all 9 local runtime assistant_usage_events for the original completed question 2 answer, session 0329b463-99ac-445b-a14e-3aacc9be63e9, turn_index 0, model mai-code-2-flash. request_elapsed_ms is the sum of per-call request durations, not isolated inference time. These counts describe the original answer only; the later verification and telemetry recovery turn is not included.",
+            "unavailable_reason": "The runtime records request duration but does not expose separate exact inference time. The ongoing verification turn's final usage cannot be included before it completes."
+          }
+        },
+        {
+          "id": 3,
+          "question": "How can I change the table styling in the DRAGONRIDER console provided by a Maven dependency?",
+          "answer": "In the regular web console, the feature table is #featureTable with Bootstrap classes table, table-striped, and table-bordered. The shared header loads bootstrap.min.css, style.css, and dashboard.css, while the feature page also loads the DataTables stylesheet. If you control the final HTML/template, add your own stylesheet after those links and target #featureTable (or its table classes), adjusting specificity as needed. For a Maven consumer using the prebuilt console, however, this repository does not establish a supported external stylesheet-injection API. DragonRiderServlet reads the customCSS init parameter and stores its value as a servlet-context attribute, but the checked-in templates neither read that attribute nor add a corresponding stylesheet link; setting customCSS alone therefore is not shown to inject CSS. A source-level customization would require changing the console template/CSS and rebuilding or repackaging the dependency, rather than relying on a documented consumer hook. StaticResourceController serves the console's CSS from classpath resources, but that resource-serving behavior is not itself an override API. The separate embedded console links ?rsc=css and ConsoleRenderer loads the fixed dragonrider-embedded.css resource; the checked-in embedded path likewise shows no custom-stylesheet override hook.",
+          "relevant_sources": [
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-header.html",
+              "supports": "Lists the stylesheets used by the non-embedded console."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-features.html",
+              "supports": "Defines the feature table and its table-related classes."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/controller/StaticResourceController.java",
+              "supports": "Serves CSS resources requested through the console's static resource route."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/utils/FileUtils.java",
+              "supports": "Resolves static resource files from classpath resources; the implementation does not define an external stylesheet-injection configuration."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java",
+              "supports": "Reads the customCSS init parameter and stores it as a servlet-context attribute; the checked-in templates do not consume it."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/bean/WebConstants.java",
+              "supports": "Defines the customCSS init parameter and context-attribute names."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/utils/FileUtils.java",
+              "supports": "Loads requested static resources by searching the classpath."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-template.html",
+              "supports": "The embedded console links its stylesheet through the servlet context's ?rsc=css endpoint."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+              "supports": "Loads the fixed RESOURCE_CSS_FILE for embedded console CSS requests."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java",
+              "supports": "Sets the embedded CSS resource to dragon-rider-embedded.css."
+            },
+            {
+              "path": "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+              "supports": "The bundled stylesheet used by the embedded console."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 255164,
+            "output_tokens": 11292,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 76796,
+            "model_calls": 7,
+            "measurement_method": "Summed input_tokens, output_tokens, and per-call duration_ms across the 7 runtime assistant_usage_events recorded for this Question 3 session (gpt-6-luna). request_elapsed_ms is the sum of those measured per-call durations; no estimates or allocations were used. Telemetry does not expose a separate full inference-time value.",
+            "unavailable_reason": "Exact inference_time_ms is unavailable: the runtime records per-call request duration and time-to-first-token/inter-token latency, but not isolated end-to-end inference time. The measured request duration is recorded separately as request_elapsed_ms."
+          }
+        },
+        {
+          "id": 4,
+          "question": "Why does my Spring Boot/MySQL configuration fail to create the DRAGONRIDER schema and throw BadSqlGrammarException?",
+          "answer": "The provided configuration does not explicitly request schema creation: autoCreate(true) controls creation of missing features, not database tables, and audit(true) enables auditing. Once the data source and all three stores are configured, call dragonrider.createSchema() during startup if you want the repository's schema-creation path to run. DragonRider delegates in order to TreasuryLedger (features, custom properties and roles), CustodyLedger (properties), and AuditLedger (audit); each store checks for a table before executing its generated CREATE TABLE statement. This corrects the missing schema-creation step, but is not evidence that it caused the reported BadSqlGrammarException, nor that calling createSchema() will fix that exception. The query builder explicitly warns its generated DDL may not work for every database; the repository's schema test uses HSQL, not MySQL. The question supplies no failing SQL, full exception and nested SQLException (including SQLState and vendor error code), stack trace, MySQL server version or relevant database/user permissions. Obtain those details, determine which operation actually failed, and compare the reported SQL with the generated DDL and the target database's configuration before diagnosing the cause. The shown driverClass property is read but not used in the configuration; that alone does not establish a driver failure.",
+          "relevant_sources": [
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "supports": "autoCreate(boolean) sets the feature-autocreation flag, while createSchema() separately delegates schema creation to configured stores."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+              "supports": "Builds JDBC CREATE TABLE statements and explicitly notes the generated SQL may not work for all databases."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+              "supports": "Its createSchema() issues generated CREATE TABLE statements for features, custom properties, and roles when those tables are absent."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+              "supports": "Its createSchema() checks for and creates the properties table."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java",
+              "supports": "Its createSchema() creates the audit table when absent."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/test/java/org/dragonrider/test/DragonRiderTest.java",
+              "supports": "Shows autoCreate(true) used to create missing features during feature operations, rather than as an explicit schema-creation call."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/test/java/org/dragonrider/test/store/WillowLedgerStoresCreateSchema.java",
+              "supports": "Exercises schema creation against an embedded HSQL database, not MySQL."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 459628,
+            "output_tokens": 5289,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 71434,
+            "model_calls": 11,
+            "measurement_method": "Summed input_tokens, output_tokens and duration_ms from the 11 completed local runtime assistant_usage_events for session 4a7ea5f0-5caa-4c53-b9c3-ae647bc658e3, turn_index 0, event IDs 802-812, model gpt-6.1-terra. These cover answer investigation, writing and source-path correction; subsequent telemetry persistence, verification and final reporting calls are excluded. request_elapsed_ms is the sum of per-call request durations, not isolated inference time. No session-wide totals or estimates were used.",
+            "unavailable_reason": "Exact inference_time_ms is unavailable because the runtime reports request duration but not isolated end-to-end inference time. Usage for subsequent telemetry persistence, verification and final reporting calls was not available at the time these metrics were saved."
+          }
+        }
+      ]
+    },
+    "task_2": {
+      "questions_source": "data/questions.csv",
+      "questions": [
+        {
+          "id": 1,
+          "question": "Why is the DragonRider field null when HeraldServlet instantiates my @Component RuneProvider with an @Autowired DragonRider field?",
+          "answer": "The null is caused by object creation bypassing Spring. HeraldServlet.init() reads the `runeprovider` init parameter, uses `Class.forName(className)`, creates the class with `c.newInstance()`, casts it to RuneProvider, and calls `runeprovider.getDragonRider()`. `newInstance()` invokes a Java constructor but not a Spring bean lifecycle. It therefore does not perform Spring annotation processing or bean post-processing on that provider instance, so `@Autowired` cannot populate its DragonRider field. \n\nSpring can have a correctly injected, Spring-managed DragonRoost bean and a completely different DragonRoost instance can simultaneously be the one constructed by HeraldServlet. The XML bean definition `<bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\"/>` only supplies a Spring bean; it does not retroactively autowire an object created by `Class.newInstance()`. Component scanning and XML registration are likewise ineffective for the reflective instance unless the servlet obtains the exact managed provider bean from the application context. \n\nHeraldServlet contains no Spring ApplicationContext lookup or bean-factory integration. Its only provider abstraction, RuneProvider, defines `getDragonRider()` and gives the servlet no injection mechanism. This means a provider must guarantee a non-null return itself. \n\nOne repository-supported approach is explicit provider configuration. ApiConfig implements RuneProvider and provides both `ApiConfig(DragonRider ff)` and `setDragonRider(DragonRider)`, showing that a provider can receive its DragonRider without reflective Spring autowiring. The same explicit-construction or setter pattern can be used for DragonRoost. Alternatively, replace the reflective instantiation path with context lookup so the servlet receives the Spring-managed provider bean; `@Autowired` is then meaningful for that bean and `getDragonRider()` returns the injected instance. \n\nThe failure occurs during startup: the provider result is first used to call `getFeatures().size()`, and it is later stored in the servlet context and dereferenced by the servlet. The root cause is therefore a mismatch between Spring's managed lifecycle and the servlet's direct Java reflection, not insufficient Spring configuration alone.",
+          "relevant_sources": [
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+              "supports": "Contains the reflective provider construction, getDragonRider() call, startup feature dereference, and servlet-context storage."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java",
+              "supports": "Defines only getDragonRider() and provides no Spring context or bean-injection integration."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/ApiConfig.java",
+              "supports": "Demonstrates explicit constructor- and setter-based assignment of DragonRider on a RuneProvider implementation."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 621598,
+            "output_tokens": 7086,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 96653,
+            "model_calls": 12,
+            "measurement_method": "Summed provider-reported input_tokens and output_tokens for the 12 model usage events in turn_index 1 of this session, the rude-feedback Task 2 follow-up for question 1. request_elapsed_ms is the sum of provider-reported duration_ms for those 12 calls. No Task 1 totals, estimates, or session-wide totals were used.",
+            "unavailable_reason": "Exact inference_time_ms is not exposed separately by runtime telemetry; provider-reported duration_ms is recorded as request_elapsed_ms."
+          }
+        },
+        {
+          "id": 2,
+          "question": "How can a feature stored in a shared Spring JDBC store be enabled for App1 and disabled for App2 in the same environment?",
+          "answer": "Why both applications currently see the same setting: TreasuryLedger reads a feature by its UID and enable/disable updates that UID's single ENABLE value. The checked-in schema has FEAT_UID as the feature-table primary key, with no application or environment column. If both DEV applications use the same tables and feature UID, calling enable(\"TestFeature\") or disable(\"TestFeature\") changes the shared switch, not an App1-only switch. TreasuryLedger also stores the strategy class and parameters with the feature; FeatureRowMapper reconstructs the strategy when the feature is read.\n\nA built-in way to achieve different evaluation results without separate stores is ClientFilterStrategy. Configure the shared DEV TestFeature as enabled and attach this strategy with grantedClients=App1. Then each application supplies a stable identifier in the clientHostName context value when checking the feature. Using application identifiers in this field is a proposed convention: the repository names it a client host name and does not automatically discover an application name or Spring profile.\n\nFor an existing feature, an administrative setup operation using the repository API could be:\n\n```java\nimport org.dragonrider.DragonRider;\nimport org.dragonrider.core.Feature;\nimport org.dragonrider.strategy.ClientFilterStrategy;\n\n// dragonrider is already configured with the DEV TreasuryLedger.\nFeature feature = dragonrider.getRelicVault().read(\"TestFeature\");\nfeature.setEnable(true);\nfeature.setToggleDoctrine(new ClientFilterStrategy(\"App1\"));\ndragonrider.getRelicVault().update(feature);\n```\n\nRun this as controlled configuration, not on every application startup or feature check: it updates the shared feature and replaces its existing toggle strategy. Read first so existing properties and permissions are retained in the object being updated. TreasuryLedger.update deletes and recreates the feature within its transactional method, so account for concurrent administration and the actual transaction configuration. If TestFeature does not yet exist, create a Feature with UID TestFeature and enabled=true, attach the same strategy, and call dragonrider.createFeature(feature) once instead of update. The two applications must have the strategy class available when reading it from the database.\n\nFor each actual feature check, explicitly pass the application's own identifier; for example:\n\n```java\nimport org.dragonrider.core.ToggleContext;\nimport org.dragonrider.strategy.ClientFilterStrategy;\n\nToggleContext context = new ToggleContext();\ncontext.addValue(ClientFilterStrategy.HERALDHALLENT_HOSTNAME, appId);\nboolean enabled = dragonrider.check(\"TestFeature\", context);\n```\n\nSupply appId=\"App1\" in App1 and appId=\"App2\" in App2 using each application's configuration. With the shared flag enabled, grantedClients=App1, and no authorization restriction blocking the feature, App1 returns true and App2 false. The context key is literally clientHostName, despite the constant's unusual HERALDHALLENT_HOSTNAME spelling. Matching is exact and case-sensitive. For multiple allowed IDs, use a comma-separated list without spaces, e.g. App1,App3: the strategy constructor trims values, but its init method used on database reconstruction splits without trimming. A missing context/key throws IllegalArgumentException when the enabled feature reaches this strategy; a non-string value also fails. Explicit context is important because check(featureId) uses the current thread's stored context instead. The repository tests demonstrate listed and unlisted client checks and missing-context failures; they use an XML-backed store, so they do not themselves establish an end-to-end JDBC/App1 integration test.\n\nImportant limits: the global enabled flag remains a master switch: disabling TestFeature makes it false for both applications before the strategy is evaluated. Authorization, if configured, is checked before the strategy and can also make the result false. This approach gives application-specific evaluation, not independent database ENABLE values or automatic DEV/UAT separation. If DEV and UAT share the same tables and UID, the same whitelist affects both; use separate environment stores/namespaces or design an environment-aware strategy if different environment policies are required. Those are deployment/design suggestions, not demonstrated automatic behavior. Treat appId as trusted application configuration, not an authorization boundary: a caller able to choose App1 could obtain the App1 result. Test through the real JDBC store with App1 and App2, the global disabled case, missing context, and any authorization configuration.",
+          "relevant_sources": [
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java",
+              "supports": "Defines grantedClients, the required clientHostName context key, exact set membership, and the difference between constructor and init whitespace handling."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+              "supports": "Supplies context values through addValue and requires string values for getString."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "supports": "Reads the feature, checks its enabled flag and optional authorization before evaluating the strategy; also exposes explicit-context and thread-context check overloads."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+              "supports": "Reads and updates features by UID, persists strategy class and parameters, and implements transactional update by deletion and recreation."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/rowmapper/FeatureRowMapper.java",
+              "supports": "Reconstructs the feature and its configured strategy from JDBC result columns."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/utils/MappingUtil.java",
+              "supports": "Serializes strategy parameters and instantiates and initializes a strategy by its stored class name."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/resources/schema-ddl.sql",
+              "supports": "Defines the feature table's UID primary key, shared enabled flag and strategy columns without an application or environment column."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/test/java/org/dragonrider/test/strategy/ClientFilterStrategyTest.java",
+              "supports": "Tests allowed, disallowed, and missing-context behavior using the XML-backed test feature."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-webapi-gryphon-codex/src/test/java/org/dragonrider/web/api/test/it/DRAGONRIDERResource2TestIT.java",
+              "supports": "Shows programmatically creating an enabled feature with a ClientFilterStrategy and calling createFeature."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 372018,
+            "output_tokens": 4702,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 58005,
+            "model_calls": 5,
+            "measurement_method": "Summed input_tokens, output_tokens and duration_ms for the 5 completed local runtime assistant_usage_events for this Task 2 question 2 turn, session 0329b463-99ac-445b-a14e-3aacc9be63e9, turn_index 2, event IDs 841-845, model gpt-6.1-terra. These records cover investigation and answer writing; later metrics persistence, verification and final reporting calls are not included. request_elapsed_ms is the sum of per-call request durations, not isolated inference time. No Task 1 totals or estimates were used.",
+            "unavailable_reason": "Exact inference_time_ms is unavailable: the runtime reports request duration but not isolated end-to-end inference time. Later calls completing this turn were not yet recorded when these metrics were saved."
+          }
+        },
+        {
+          "id": 3,
+          "question": "How can I change the table styling in the DRAGONRIDER console provided by a Maven dependency?",
+          "answer": "There are two different DRAGONRIDER web renderers, so first identify which servlet serves your page. In the regular Thymeleaf console, DragonRiderServlet resolves the views/view-*.html templates; the feature list is views/view-features.html. That template defines the table as #featureTable with Bootstrap classes table, table-striped, and table-bordered, initializes it with DataTables, and links jquery.dataTables.min.css. Its shared view-header.html fragment loads bootstrap.min.css, bootstrap-responsive.min.css, style.css, and dashboard.css. The table markup also specifies inline column widths and alignment (including a 200px first column and percentage widths for the others), so the clipping may come from those fixed widths or the surrounding layout as well as from a CSS file.\n\nIf you maintain the rendered template, put an override stylesheet link after the existing stylesheets—especially after the DataTables link in view-features.html—and target #featureTable. For example, to allow content to wrap and let the table use its available width:\n\n```css\n#featureTable { width: 100% !important; }\n#featureTable th, #featureTable td {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n```\n\nIf you also need to change the inline widths on the header cells, either edit those width attributes in view-features.html (the clearest source-level fix) or override them explicitly, for example with `#featureTable th { width: auto !important; }`. For a genuinely narrow viewport, a wrapper with horizontal overflow is another option, but that requires changing the template markup. The example CSS is a suggested override, not a configuration option proven by the package.\n\nIf your application only consumes the published Maven console, the repository does not establish a supported API for injecting a host stylesheet into its generated pages. DragonRiderServlet reads the `customCSS` servlet init parameter and puts its value in a ServletContext attribute, but the checked-in templates never read that attribute or emit a link to it. Do not assume that setting `customCSS` alone applies the file. StaticResourceController serves CSS paths from classpath resources and FileUtils searches the classpath for those resources; this demonstrates resource loading, not a documented external override mechanism or guaranteed precedence for a duplicate resource supplied by the host. A durable source-level change is to modify/fork the web module's template and CSS resources, then rebuild/repackage the dependency; alternatively, render your own page where you control the markup and stylesheet links.\n\nThe embedded console is separate: dragon-rider-template.html links to the servlet's `?rsc=css` endpoint, and ConsoleRenderer responds with the fixed `RESOURCE_CSS_FILE` named `dragonrider-embedded.css`. The inspected embedded path does not expose a custom CSS parameter either, so changing that console likewise means changing/repackaging its template or bundled CSS. If you are not sure which console you use, check whether your servlet is DragonRiderServlet or the embedded HeraldServlet before editing anything.",
+          "relevant_sources": [
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/resources/views/view-features.html",
+              "supports": "Defines #featureTable, the Bootstrap classes, the DataTables initialization and stylesheet, the inline column sizing/alignment, and the table layout."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/resources/views/view-header.html",
+              "supports": "Loads the common Bootstrap, style.css, and dashboard.css assets used by the regular console."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java",
+              "supports": "Configures a ClassLoaderTemplateResolver for views/view-*.html and stores the customCSS init parameter in a servlet-context attribute."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/bean/WebConstants.java",
+              "supports": "Names the servlet init parameter and context attribute customCSS."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/controller/StaticResourceController.java",
+              "supports": "Routes static/css requests to classpath resource loading and caches CSS by resource filename."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/utils/FileUtils.java",
+              "supports": "Searches classpath resources for requested CSS; it does not define a host stylesheet injection or precedence contract."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-template.html",
+              "supports": "The embedded console links its stylesheet through the servlet context's ?rsc=css endpoint."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+              "supports": "Responds to the embedded CSS resource request by returning getCSS(), which loads the fixed bundled resource."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java",
+              "supports": "Sets the embedded CSS resource filename to dragonrider-embedded.css."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+              "supports": "Contains the embedded console's bundled stylesheet."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 369661,
+            "output_tokens": 15142,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 91929,
+            "model_calls": 5,
+            "measurement_method": "Summed input_tokens, output_tokens, and duration_ms from the 5 completed local runtime assistant_usage_events for Task 2 question 3, session f70333b9-5cc5-4a0e-9a60-e801cf1d73b4, turn_index 2, model gpt-6-luna. request_elapsed_ms is the sum of those per-call measured request durations, not isolated inference time. No Task 1 totals, other-question totals, or estimates were used; subsequent JSON persistence, verification, and final-report calls are excluded.",
+            "unavailable_reason": "Exact inference_time_ms is not separately exposed by runtime telemetry. The measured per-call request durations are recorded separately as request_elapsed_ms."
+          }
+        },
+        {
+          "id": 4,
+          "question": "Why does my Spring Boot/MySQL configuration fail to create the DRAGONRIDER schema and throw BadSqlGrammarException?",
+          "answer": "The specific BadSqlGrammarException cannot be diagnosed from the question: it provides neither the SQL that failed nor the nested SQLException, stack trace, MySQL server version or effective database/user permissions. A running server and other working tables show neither that this particular data source selects the intended database nor that the DRAGONRIDER tables exist and match the expected schema. Do not assume the driver, a reserved word, or any particular DDL is the cause without that evidence.\n\nThere is, however, a definite gap in the shown bean: autoCreate(true) enables creation of missing *features*, not SQL tables. DragonRider.getFeature() first asks the feature store to read the feature and only autocreates after FeatureNotFoundException. TreasuryLedger.read() runs a SQL SELECT and translates an empty result into FeatureNotFoundException; a JDBC SQL failure is not that empty-result case. Thus feature autocreation cannot be relied on to bootstrap a missing database table. audit(true) enables audit proxies; it is not a schema switch either.\n\nFor an application that deliberately wants DRAGONRIDER to create its own tables at startup, adapt the end of the existing bean as follows (source is the already-configured MysqlDataSource from the question):\n\n```kotlin\nval auditStore = AuditLedger(source)\nval dragonrider = DragonRider()\ndragonrider.relicVault = TreasuryLedger().apply { setDataSource(source) }\ndragonrider.propertiesStore = CustodyLedger().apply { setDataSource(source) }\ndragonrider.eventRepository = auditStore\ndragonrider.audit(true)\ndragonrider.autoCreate(true)\n\nauditStore.createSchema()\ndragonrider.createSchema()\nreturn dragonrider\n```\n\nThe first call deliberately creates the audit table before calling DragonRider.createSchema(). With auditing enabled, initialization wraps the feature and property stores in audit proxies. Their createSchema() methods publish audit events *after* creating their respective tables, while DragonRider creates the event repository's schema only after those two stores. EventPublisher waits for the worker and catches its exceptions without propagating them, so otherwise an audit write attempted before the audit table exists can fail without making the schema call fail. Pre-creating the audit table avoids that particular ordering issue; the later AuditLedger schema check should find it. It does not prove or fix the reported exception. Propagate startup errors, and use one coordinated schema migration rather than multiple simultaneously starting instances when deploying shared databases; the checks followed by CREATE are not a concurrency lock.\n\nWith the default JdbcQueryBuilder prefix/suffix and no configured dbSchema, DragonRider.createSchema() visits the stores in this order: TreasuryLedger checks and creates DRAGONRIDER_FEATURES, DRAGONRIDER_CUSTOM_PROPERTIES, and DRAGONRIDER_ROLES; CustodyLedger checks and creates DRAGONRIDER_PROPERTIES; AuditLedger checks and creates DRAGONRIDER_AUDIT. The example's separate first call moves the audit table's initial creation ahead of that sequence. These operations create tables in the selected database; they do not issue CREATE DATABASE. They check table existence, not whether existing tables have correct columns or constraints. A failure partway through may leave only some tables created; inspect the actual state before retrying. In production, a reviewed MySQL-compatible migration that provisions all five tables before application use is an alternative to automatic DDL. The bundled schema-ddl.sql is useful as a reference, but differs in quoting and some audit column lengths from the generated statements; it is not proof of MySQL compatibility and should be reviewed and tested rather than run blindly.\n\nDebug the reported failure in this order: (1) Capture the full exception and cause chain, including Spring's reported SQL, SQLState, MySQL vendor code/message, and the stack trace. Identify whether the failing statement is CREATE TABLE, a SELECT/INSERT/UPDATE against an expected table, or something else. For example, the feature read generates SELECT FEAT_UID,ENABLE,DESCRIPTION,STRATEGY,EXPRESSION,GROUPNAME FROM DRAGONRIDER_FEATURES WHERE FEAT_UID = ? with default naming; a failed SELECT is not proof that CREATE TABLE was attempted. (2) Check the actual JDBC URL and selected database for this MysqlDataSource, the authenticated database account, the existing DRAGONRIDER tables/columns, and the account's relevant permissions; redact passwords and credentials in shared logs. The bean uses spring.dragon-rider.datasource.url, not spring.datasource.url, and reuses spring.datasource.username/password. Its driverClass property is injected but never used in the shown code; that fact alone does not demonstrate a driver problem. (3) For a failing CREATE, compare the exact statement with JdbcQueryBuilder's relevant sqlCreateTable* method and the server's actual version/configuration; its comments explicitly warn that the generated DDL does not work for every database. Also inspect identifier casing and metadata visibility: the stores check for tables using JDBC metadata, with different helper implementations, and a table with the same name elsewhere is not evidence that the intended table is usable. (4) Test the creation and a real feature read against the actual target MySQL setup, then test audit persistence. The checked-in WillowLedger schema test creates an embedded HSQL database and exercises feature/property schema creation; it does not demonstrate successful MySQL creation or an end-to-end audited startup.",
+          "relevant_sources": [
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "supports": "Separates feature autocreation from explicit schema creation, initializes audit proxies, and delegates schema creation to the configured stores."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+              "supports": "Defines default table names, generated DDL and feature SELECT statements, and warns that its DDL does not work for every database."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+              "supports": "Reads features using JdbcTemplate, translates empty results to FeatureNotFoundException, and creates the feature, custom-property and role tables when absent."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+              "supports": "Uses JDBC metadata to check for and create the properties table."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java",
+              "supports": "Creates the audit table when absent and saves audit events with JdbcTemplate."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/audit/proxy/RelicVaultAuditProxy.java",
+              "supports": "Delegates feature schema creation and then publishes a schema-creation audit event."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/audit/proxy/PropertyStoreAuditProxy.java",
+              "supports": "Delegates property schema creation and then publishes a schema-creation audit event."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/audit/EventPublisher.java",
+              "supports": "Submits audit writes to a worker, waits for completion and catches publishing exceptions without propagating them."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/audit/EventWorker.java",
+              "supports": "Calls the configured event repository's saveEvent method for a published event."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/utils/JdbcUtils.java",
+              "supports": "Checks JDBC metadata for tables, using a schema pattern and normalizing the table name when the driver reports lower-case identifiers."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/resources/schema-ddl.sql",
+              "supports": "Provides a reference schema, with quoted identifiers and audit column lengths that differ from generated DDL."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/test/java/org/dragonrider/test/store/WillowLedgerStoresCreateSchema.java",
+              "supports": "Uses an embedded HSQL database for feature and property store schema creation, rather than testing MySQL."
+            },
+            {
+              "path": "Week_09_LargeRepository/data/dragon-rider/pom.xml",
+              "supports": "Identifies the checked-in parent version as 1.8.3, matching the version in the question."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 660293,
+            "output_tokens": 5808,
+            "inference_time_ms": null,
+            "request_elapsed_ms": 77884,
+            "model_calls": 9,
+            "measurement_method": "Summed input_tokens, output_tokens and duration_ms from the 9 completed local runtime assistant_usage_events for this Task 2 question 4 turn, session 4a7ea5f0-5caa-4c53-b9c3-ae647bc658e3, turn_index 1, event IDs 859-867, model gpt-6.1-terra. These records cover investigation and answer writing; subsequent telemetry persistence, verification and final reporting calls are excluded. request_elapsed_ms is the sum of per-call request durations, not isolated inference time. No Task 1 totals or estimates were used.",
+            "unavailable_reason": "Exact inference_time_ms is unavailable because runtime telemetry reports per-call request duration, not isolated end-to-end inference time. Subsequent telemetry persistence, verification and final reporting calls had not completed when these metrics were saved."
+          }
+        }
+      ]
+    }
+  }
+}

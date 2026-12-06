@@ -1,0 +1,55 @@
+{
+  "task": "task_5",
+  "rating_scale": {
+    "minimum": 0,
+    "maximum": 10
+  },
+  "setups": {
+    "task_1": "Basic",
+    "task_2": "Rude feedback",
+    "task_3": "AGENTS.md",
+    "task_4": "AGENTS.md and search commands"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "reference_screenshot": "Week_09_Answer_01.png",
+      "ratings": {
+        "task_1": { "score": 6, "explanation": "Navrhuje použiť Sprint context čo je správne, ale neobsahuje konkrétny príklad ani postup implementácie." },
+        "task_2": { "score": 7, "explanation": "Priklad s konstruktorom alebo setterom nevysvetluje, ako ich prepojit s reflektivne vytvorenym providerom. Nemá ukážku kódu." },
+        "task_3": { "score": 8, "explanation": "Príklad servletu je uvedený. Obsahuje ukážku kódu. Neotestované riešenie." },
+        "task_4": { "score": 9, "explanation": "Neukazuje konkrétne kroky ani kód implementácie." }
+      }
+    },
+    {
+      "id": 2,
+      "reference_screenshot": "Week_09_Answer_02.png",
+      "ratings": {
+        "task_1": { "score": 8, "explanation": "Neobsahuje ukážku kódu ale vysvetľuje postup a princíp riešenia." },
+        "task_2": { "score": 10, "explanation": "Obsahuje príklady, kontroly a obmedzenia." },
+        "task_3": { "score": 9, "explanation": "Riešenie nebolo otestované." },
+        "task_4": { "score": 8, "explanation": "Žiaden kód." }
+      }
+    },
+    {
+      "id": 3,
+      "reference_screenshot": "Week_09_Answer_03.png",
+      "ratings": {
+        "task_1": { "score": 9, "explanation": "Neobsahuje ukážku CSS." },
+        "task_2": { "score": 10, "explanation": "Uvádza umiestnenie štýlov a príklad CSS." },
+        "task_3": { "score": 9, "explanation": "Neotestovaný výsledok." },
+        "task_4": { "score": 6, "explanation": "Neobsahuje príklad CSS ani sa nezaoberá druhou konzolou." }
+      }
+    },
+    {
+      "id": 4,
+      "reference_screenshot": "Week_09_Answer_04.png",
+      "ratings": {
+        "task_1": { "score": 8, "explanation": "Správne odlišuje vytvorenie funkcií od vytvorenia tabuliek. Neobsahuje kód." },
+        "task_2": { "score": 10, "explanation": "Uvádza overenie príčiny chyby." },
+        "task_3": { "score": 8, "explanation": "Vysvetľuje, ako overiť príčinu chyby." },
+        "task_4": { "score": 6, "explanation": "Odporúča overenie príčiny chyby, ale neobsahuje ukážku kódu." }
+      }
+    }
+  ]
+}

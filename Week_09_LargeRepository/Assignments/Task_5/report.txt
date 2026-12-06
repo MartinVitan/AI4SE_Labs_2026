@@ -1,0 +1,4 @@
+Najlepšie výsledky podľa môjho hodnotenia dosiahol Task 2 agent s priemerným skóre 9,25/10.
+Task 1 dosiahol 7,75/10, task 3 dosiahol priemer 8,5/10 a task 4 dosiahol 7,25/10.
+
+Task 2 agent vo viacerých prípadoch obsahoval príklady kódu a vysvetlenie obmedzení.
