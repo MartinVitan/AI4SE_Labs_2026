@@ -45,3 +45,19 @@
 | OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
 | OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
 | OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | No | 0 | hard-coded to be empty |
+
+# Week 05 Designing
+- Awarded: 5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 1.5b
+- Commentary: you validated and tried to understand the architectures via concrete examples of workflows without driving in full width details across all use cases, I consider that a good approach
+
+## Task 2
+- Awarded: 1.5b
+- Commentary: nice reiterations on the ADR; I'd like to highlight the strive toward de-duplication of information
+
+## Task 3
+- Awarded: 2b
+- Commentary: in comparison, you attribute great weight to the depth of discussion - I'd say that the skill-enabled version does not inhibit discussion - it just can more naturally take place after the ADR is created rather than before it; overall, the point of skill is to repeat the workflow/session you have created by solving some problem with much less typing and less interaction from the user; of course, if your primary interest is to discuss, there won't really be less interactions - in this particular use case, you just spend less effort obtaining an ADR; the shortcomings such as less depth can be mitigated by refining the skill; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
