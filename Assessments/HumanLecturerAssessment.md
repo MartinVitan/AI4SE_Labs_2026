@@ -61,3 +61,31 @@
 ## Task 3
 - Awarded: 2b
 - Commentary: in comparison, you attribute great weight to the depth of discussion - I'd say that the skill-enabled version does not inhibit discussion - it just can more naturally take place after the ADR is created rather than before it; overall, the point of skill is to repeat the workflow/session you have created by solving some problem with much less typing and less interaction from the user; of course, if your primary interest is to discuss, there won't really be less interactions - in this particular use case, you just spend less effort obtaining an ADR; the shortcomings such as less depth can be mitigated by refining the skill; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
+
+# Week 06 Implementation
+- Awarded: 3.75b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 0.5b
+- Commentary: CLI commands are the most reasonable option here, so nice; nice touch about .git cleanup
+
+## Task 2
+- Awarded: 0.25b
+- Commentary: line-based chunking would be better with partial chunk overlap, to try to avoid losing context-based information for border lines; for source codes, AST-aware chunking would have been even better; good that you enable processing even non-code files and skip build artifacts and 'meta' folders
+
+## Task 3
+- Awarded: 1.5b
+- Commentary: great that you employ an embedder model (and raise concern about TF-IDF); for storage, a vector database would have been more interesting over plain JSON(L)
+
+## Task 4
+- Awarded: 0.5b
+- Commentary: since your vectors are already normalized, I believe that dot product and cosine similarity are equivalent; cosine for vector similarity is the default, but usually also the best, so nice; I appreciate the mention of Euclidean (which is equivalent to Minkowski when r=2)
+
+## Task 5
+- Awarded: 1b
+- Commentary: nice that you dealt with the expired key - I would provide a new one if requested; this at least forced you to pay extra attention to individual test cases, which is not bad; in the end all passed, which is nice to see
+
+## Bonus 1
+- Awarded: 0b
+- Commentary: nothing submitted
