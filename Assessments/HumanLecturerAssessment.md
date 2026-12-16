@@ -89,3 +89,37 @@
 ## Bonus 1
 - Awarded: 0b
 - Commentary: nothing submitted
+
+# Week 08 Dissecting
+- Awarded: 5b out of 5b
+- Commentary: task 2 - note that the deprecated functionality with 'prompts' folder should still work, but right, skills can be invoked as slash commands here and it is the up-to-date way to do it; task 8 - in your harness, both system prompt edit and rule alternatives are basically the same thing
+
+## Task 1 - System prompt
+- Awarded: 0.5b
+
+## Task 2 - Slash command
+- Awarded: 0.5b
+
+## Task 3 - AGENTS.md
+- Awarded: 0.5b
+
+## Task 4 - Profile / mode
+- Awarded: 0.5b
+
+## Task 5 - Skill
+- Awarded: 0.5b
+
+## Task 6 - Subagents
+- Awarded: 0.5b
+
+## Task 7 - MCP tools
+- Awarded: 0.5b
+
+## Task 8 - Rules
+- Awarded: 0.5b
+
+## Task 9 - Stored configuration
+- Awarded: 1b
+
+## Task 10 - Bonus: typical LLM workflow
+- Awarded: 0b
