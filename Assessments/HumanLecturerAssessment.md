@@ -123,3 +123,22 @@
 
 ## Task 10 - Bonus: typical LLM workflow
 - Awarded: 0b
+
+# Week 09 Large Repository
+- Awarded: 5b out of 5b
+- Commentary: nice that your ratings also feature explanations; cool that rude worked better - now we'd need to compare polite vs. rude feedback to learn whether it was the rudness that actually contributed to better answer; nice that agents.md helped, and apparently, grep-based search is not that good for this task with your setup; it would help to also analyse the associated costs to determine what might work well in your setup; the rude mostly helps when your agent jams and refuses to respect some rules or constraints (recently, mine refused to stop trying to access external directories despite repeated instructions not to until I wrote 'F*ck!!!'); the experiment's size/relevance is limited, the assignment was trying to be mindful of your tokens, hopefully you will keep these approaches in mind in future
+
+## Task 1 - Basic
+- Awarded: 1b
+
+## Task 2 - Rude
+- Awarded: 1b
+
+## Task 3 - Hierarchic Agents.md
+- Awarded: 1b
+
+## Task 4 - Hierarchic Agents.md + Grep
+- Awarded: 1b
+
+## Task 5 - Comparison
+- Awarded: 1b
